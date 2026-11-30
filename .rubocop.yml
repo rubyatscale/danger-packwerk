@@ -20,56 +20,21 @@ AllCops:
     - bin/**/*
     - vendor/**/*
 
-Sorbet/StrictSigil:
-  Enabled: true
-  Exclude:
-    - spec/**/*
-    - sorbet/**/*
+Gemspec/RequireMFA:
+  Enabled: false
 
 Layout/ExtraSpacing:
   Enabled: true
   Exclude:
     - danger-packwerk.gemspec
 
+Layout/LineLength:
+  Enabled: false
+
 Layout/SpaceAroundOperators:
   Enabled: true
   Exclude:
     - danger-packwerk.gemspec
-
-Sorbet/ValidSigil:
-  Enabled: true
-
-Gemspec/RequireMFA:
-  Enabled: false
-
-Layout/LineLength:
-  Enabled: false
-
-Metrics/BlockLength:
-  Enabled: false
-
-Style/Documentation:
-  Enabled: false
-
-# Disabled because Danger plugins use `fail` as a DSL method to report errors to PRs.
-# Using `raise` instead would throw Ruby exceptions and break the plugin behavior.
-Style/SignalException:
-  Enabled: false
-
-Style/MultilineBlockChain:
-  Enabled: false
-
-Metrics/MethodLength:
-  Enabled: false
-
-Metrics/CyclomaticComplexity:
-  Enabled: false
-
-Metrics/ModuleLength:
-  Enabled: false
-
-Sorbet/FalseSigil:
-  Enabled: false
 
 Lint/UnusedMethodArgument:
   Enabled: false
@@ -77,16 +42,54 @@ Lint/UnusedMethodArgument:
 Metrics/AbcSize:
   Enabled: false
 
-Style/GuardClause:
+Metrics/BlockLength:
   Enabled: false
 
-Style/NumericPredicate:
+Metrics/CyclomaticComplexity:
+  Enabled: false
+
+Metrics/MethodLength:
+  Enabled: false
+
+Metrics/ModuleLength:
+  Enabled: false
+
+Metrics/ParameterLists:
   Enabled: false
 
 Metrics/PerceivedComplexity:
   Enabled: false
 
-Metrics/ParameterLists:
+RSpec/NotToNot:
+  Enabled: true
+
+Sorbet/FalseSigil:
+  Enabled: false
+
+Sorbet/StrictSigil:
+  Enabled: true
+  Exclude:
+    - spec/**/*
+    - sorbet/**/*
+
+Sorbet/ValidSigil:
+  Enabled: true
+
+Style/Documentation:
+  Enabled: false
+
+Style/GuardClause:
+  Enabled: false
+
+Style/MultilineBlockChain:
+  Enabled: false
+
+Style/NumericPredicate:
+  Enabled: false
+
+# Disabled because Danger plugins use `fail` as a DSL method to report errors to PRs.
+# Using `raise` instead would throw Ruby exceptions and break the plugin behavior.
+Style/SignalException:
   Enabled: false
 
 Style/StringLiterals:
