@@ -1,7 +1,7 @@
 # typed: strict
 # frozen_string_literal: true
 
-require 'code_ownership'
+require "code_ownership"
 
 module DangerPackwerk
   module Update
@@ -19,7 +19,8 @@ module DangerPackwerk
           repo_url_builder: T.nilable(T.proc.params(constant_path: String).returns(String))
         ).returns(String)
       end
-      def format_offenses(offenses, repo_link, org_name, repo_url_builder: nil); end
+      def format_offenses(offenses, repo_link, org_name, repo_url_builder: nil)
+      end
     end
   end
 end

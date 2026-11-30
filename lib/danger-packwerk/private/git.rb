@@ -1,8 +1,8 @@
 # typed: strict
 # frozen_string_literal: true
 
-require 'code_ownership'
-require 'packs'
+require "code_ownership"
+require "packs"
 
 # In order to support running danger-packwerk from a non-root filepath, we need
 # to wrap some git functions in filesystem wrappers: packwerk runs relative to
@@ -20,7 +20,7 @@ module DangerPackwerk
         @git.renamed_files.map do |f|
           {
             after: convert_file_from_filesystem(f[:after]),
-            before: convert_file_from_filesystem(f[:before])
+            before: convert_file_from_filesystem(f[:before]),
           }
         end
       end

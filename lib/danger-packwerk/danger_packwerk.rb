@@ -1,12 +1,12 @@
 # typed: strict
 # frozen_string_literal: true
 
-require 'danger'
-require 'packwerk'
-require 'parse_packwerk'
-require 'sorbet-runtime'
-require 'danger-packwerk/packwerk_wrapper'
-require 'danger-packwerk/private/git'
+require "danger"
+require "packwerk"
+require "parse_packwerk"
+require "sorbet-runtime"
+require "danger-packwerk/packwerk_wrapper"
+require "danger-packwerk/private/git"
 
 module DangerPackwerk
   # Note that Danger names the plugin (i.e. anything that inherits from `Danger::Plugin`) by taking the name of the class and gsubbing out "Danger"
@@ -19,13 +19,16 @@ module DangerPackwerk
     # We set a max (rather than unlimited) to avoid GitHub rate limiting and general spam if a PR does some sort of mass rename.
     DEFAULT_MAX_COMMENTS = 15
     OnFailure = T.type_alias { T.proc.params(offenses: T::Array[Packwerk::ReferenceOffense]).void }
-    DEFAULT_ON_FAILURE = T.let(->(offenses) {}, OnFailure)
+    DEFAULT_ON_FAILURE = T.let(-> (offenses) {}, OnFailure)
     DEFAULT_FAIL = false
-    DEFAULT_FAILURE_MESSAGE = 'Packwerk violations were detected! Please resolve them to unblock the build.'
-    DEFAULT_VIOLATION_TYPES = T.let([
-      DEPENDENCY_VIOLATION_TYPE,
-      PRIVACY_VIOLATION_TYPE
-    ].freeze, T::Array[String])
+    DEFAULT_FAILURE_MESSAGE = "Packwerk violations were detected! Please resolve them to unblock the build."
+    DEFAULT_VIOLATION_TYPES = T.let(
+      [
+        DEPENDENCY_VIOLATION_TYPE,
+        PRIVACY_VIOLATION_TYPE,
+      ].freeze,
+      T::Array[String]
+    )
 
     class CommentGroupingStrategy < ::T::Enum
       enums do
@@ -38,7 +41,7 @@ module DangerPackwerk
 
     # We probably want to check the `include` key of `packwerk.yml`. By default, this value is "**/*.{rb,rake,erb}",
     # so we hardcode this in for now. If this blocks a user, we can take that opportunity to read from `packwerk.yml`.
-    TARGETED_FILES_EXTENSIONS = %w[.erb .rake .rb].freeze
+    TARGETED_FILES_EXTENSIONS = %w(.erb .rake .rb).freeze
 
     sig do
       params(
@@ -64,7 +67,7 @@ module DangerPackwerk
     )
       offenses_formatter ||= Check::DefaultFormatter.new
       repo_link = github.pr_json[:base][:repo][:html_url]
-      repo_url_builder = ->(constant_path) { "#{repo_link}/blob/#{github.pr_json[:head][:ref]}/#{constant_path}" }
+      repo_url_builder = -> (constant_path) { "#{repo_link}/blob/#{github.pr_json[:head][:ref]}/#{constant_path}" }
       org_name = github.pr_json[:base][:repo][:owner][:login]
 
       # This is important because by default, Danger will leave a concatenated list of all its messages if it can't find a commentable place in the
@@ -75,7 +78,7 @@ module DangerPackwerk
       # trigger the warning message, which is good, since we only want to trigger on new code.
       github.dismiss_out_of_range_messages
 
-      git_filesystem = Private::GitFilesystem.new(git: git, root: root_path || '')
+      git_filesystem = Private::GitFilesystem.new(git:, root: root_path || "")
 
       # https://github.com/danger/danger/blob/eca19719d3e585fe1cc46bc5377f9aa955ebf609/lib/danger/danger_core/plugins/dangerfile_git_plugin.rb#L80
       renamed_files_after = git_filesystem.renamed_files.map { |f| f[:after] }
@@ -122,12 +125,12 @@ module DangerPackwerk
           [
             packwerk_reference_offense.reference.constant.name,
             packwerk_reference_offense.location&.line,
-            packwerk_reference_offense.reference.relative_path
+            packwerk_reference_offense.reference.relative_path,
           ]
         when CommentGroupingStrategy::PerConstantPerPack
           [
             packwerk_reference_offense.reference.constant.name,
-            ParsePackwerk.package_from_path(packwerk_reference_offense.reference.relative_path)
+            ParsePackwerk.package_from_path(packwerk_reference_offense.reference.relative_path),
           ]
         else
           T.absurd(grouping_strategy)
@@ -141,7 +144,7 @@ module DangerPackwerk
         line_number = reference_offense.location&.line
         referencing_file = reference_offense.reference.relative_path
 
-        message = offenses_formatter.format_offenses(unique_packwerk_reference_offenses, repo_link, org_name, repo_url_builder: repo_url_builder)
+        message = offenses_formatter.format_offenses(unique_packwerk_reference_offenses, repo_link, org_name, repo_url_builder:)
         markdown(message, file: git_filesystem.convert_to_filesystem(referencing_file), line: line_number)
       end
 

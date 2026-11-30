@@ -92,7 +92,7 @@ module DangerPackwerk
 
           patterns = [
             /["|']#{violation.class_name}["|']:/,
-            /\? ["|']#{violation.class_name}["|']$/ # for keys that use explicit mapping syntax
+            /\? ["|']#{violation.class_name}["|']$/, # for keys that use explicit mapping syntax
           ]
 
           patterns.any? { |p| line.match?(p) }
@@ -106,18 +106,18 @@ module DangerPackwerk
         violation.files.map do |file|
           file_line_numbers = file_reference_to_line_number_index.fetch(file, [])
           file_line_number = file_line_numbers.select { |index| index > class_name_line_number }.min
-          raise "Unable to find reference to violation #{{ file: file, to_package_name: violation.to_package_name, type: violation.type }} in #{package_todo_yml}" if file_line_number.nil?
+          raise "Unable to find reference to violation #{{ file:, to_package_name: violation.to_package_name, type: violation.type }} in #{package_todo_yml}" if file_line_number.nil?
 
           # We add one to the line number since `each_with_index` is zero-based indexed but Github line numbers are one-based indexed
           file_location = Location.new(file: package_todo_yml, line_number: file_line_number + 1)
 
           BasicReferenceOffense.new(
             class_name: violation.class_name,
-            file: file,
+            file:,
             to_package_name: violation.to_package_name,
             type: violation.type,
-            file_location: file_location,
-            from_package_name: from_package_name
+            file_location:,
+            from_package_name:
           )
         end
       end
@@ -125,12 +125,12 @@ module DangerPackwerk
 
     sig { returns(T::Boolean) }
     def privacy?
-      type == 'privacy'
+      type == "privacy"
     end
 
     sig { returns(T::Boolean) }
     def dependency?
-      type == 'dependency'
+      type == "dependency"
     end
 
     sig { params(other: BasicReferenceOffense).returns(T::Boolean) }

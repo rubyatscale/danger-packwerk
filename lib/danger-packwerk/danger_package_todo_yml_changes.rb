@@ -1,12 +1,12 @@
 # typed: strict
 # frozen_string_literal: true
 
-require 'danger'
-require 'sorbet-runtime'
-require 'danger-packwerk/private'
-require 'danger-packwerk/basic_reference_offense'
-require 'danger-packwerk/violation_diff'
-require 'open3'
+require "danger"
+require "sorbet-runtime"
+require "danger-packwerk/private"
+require "danger-packwerk/basic_reference_offense"
+require "danger-packwerk/violation_diff"
+require "open3"
 
 module DangerPackwerk
   class DangerPackageTodoYmlChanges < Danger::Plugin
@@ -18,11 +18,14 @@ module DangerPackwerk
     # We set a max (rather than unlimited) to avoid GitHub rate limiting and general spam if a PR does some sort of mass rename.
     DEFAULT_MAX_COMMENTS = 5
     BeforeComment = T.type_alias { T.proc.params(violation_diff: ViolationDiff, changed_package_todo_ymls: T::Array[String]).void }
-    DEFAULT_BEFORE_COMMENT = T.let(->(violation_diff, changed_package_todo_ymls) {}, BeforeComment)
-    DEFAULT_VIOLATION_TYPES = T.let([
-      DEPENDENCY_VIOLATION_TYPE,
-      PRIVACY_VIOLATION_TYPE
-    ].freeze, T::Array[String])
+    DEFAULT_BEFORE_COMMENT = T.let(-> (violation_diff, changed_package_todo_ymls) {}, BeforeComment)
+    DEFAULT_VIOLATION_TYPES = T.let(
+      [
+        DEPENDENCY_VIOLATION_TYPE,
+        PRIVACY_VIOLATION_TYPE,
+      ].freeze,
+      T::Array[String]
+    )
 
     sig do
       params(
@@ -42,13 +45,13 @@ module DangerPackwerk
     )
       offenses_formatter ||= Update::DefaultFormatter.new
       repo_link = github.pr_json[:base][:repo][:html_url]
-      repo_url_builder = ->(constant_path) { "#{repo_link}/blob/#{github.pr_json[:head][:ref]}/#{constant_path}" }
+      repo_url_builder = -> (constant_path) { "#{repo_link}/blob/#{github.pr_json[:head][:ref]}/#{constant_path}" }
       org_name = github.pr_json[:base][:repo][:owner][:login]
 
-      git_filesystem = Private::GitFilesystem.new(git: git, root: root_path || '')
+      git_filesystem = Private::GitFilesystem.new(git:, root: root_path || "")
       changed_package_todo_ymls = (git_filesystem.modified_files + git_filesystem.added_files + git_filesystem.deleted_files).grep(PACKAGE_TODO_PATTERN)
 
-      violation_diff = DangerPackageTodoYmlChanges.get_violation_diff(violation_types, git: git, root_path: root_path)
+      violation_diff = DangerPackageTodoYmlChanges.get_violation_diff(violation_types, git:, root_path:)
 
       before_comment.call(
         violation_diff,
@@ -63,7 +66,7 @@ module DangerPackwerk
         location = T.must(violations.first).file_location
 
         markdown(
-          offenses_formatter.format_offenses(violations, repo_link, org_name, repo_url_builder: repo_url_builder),
+          offenses_formatter.format_offenses(violations, repo_link, org_name, repo_url_builder:),
           line: location.line_number,
           file: git_filesystem.convert_to_filesystem(location.file)
         )
@@ -80,15 +83,15 @@ module DangerPackwerk
       ).returns(ViolationDiff)
     end
     def self.get_violation_diff(violation_types, git:, root_path: nil)
-      git_filesystem = Private::GitFilesystem.new(git: git, root: root_path || '')
+      git_filesystem = Private::GitFilesystem.new(git:, root: root_path || "")
 
       added_violations, removed_violations = Private::TodoYmlChanges.get_reference_offenses(
         violation_types, git_filesystem
       )
 
       ViolationDiff.new(
-        added_violations: added_violations,
-        removed_violations: removed_violations
+        added_violations:,
+        removed_violations:
       )
     end
   end

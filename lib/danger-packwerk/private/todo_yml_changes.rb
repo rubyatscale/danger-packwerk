@@ -112,7 +112,7 @@ module DangerPackwerk
           # Create a new violation with the updated file path
           BasicReferenceOffense.new(
             class_name: violation.class_name,
-            file: file,
+            file:,
             to_package_name: violation.to_package_name,
             from_package_name: violation.from_package_name,
             type: violation.type,

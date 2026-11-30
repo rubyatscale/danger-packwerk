@@ -2,17 +2,17 @@
 # frozen_string_literal: true
 
 # This file exists so clients can call `require 'danger-packwerk'`
-require 'sorbet-runtime'
+require "sorbet-runtime"
 
 module DangerPackwerk
   PACKAGE_TODO_PATTERN = /.*?package_todo\.yml\z/
-  DEPENDENCY_VIOLATION_TYPE = 'dependency'
-  PRIVACY_VIOLATION_TYPE = 'privacy'
+  DEPENDENCY_VIOLATION_TYPE = "dependency"
+  PRIVACY_VIOLATION_TYPE = "privacy"
 
-  require 'danger-packwerk/danger_packwerk'
-  require 'danger-packwerk/danger_package_todo_yml_changes'
-  require 'danger-packwerk/check/offenses_formatter'
-  require 'danger-packwerk/check/default_formatter'
-  require 'danger-packwerk/update/offenses_formatter'
-  require 'danger-packwerk/update/default_formatter'
+  require "danger-packwerk/danger_packwerk"
+  require "danger-packwerk/danger_package_todo_yml_changes"
+  require "danger-packwerk/check/offenses_formatter"
+  require "danger-packwerk/check/default_formatter"
+  require "danger-packwerk/update/offenses_formatter"
+  require "danger-packwerk/update/default_formatter"
 end

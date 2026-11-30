@@ -1,7 +1,7 @@
 # typed: strict
 # frozen_string_literal: true
 
-require 'stringio'
+require "stringio"
 
 module DangerPackwerk
   # This class wraps packwerk to give us precisely what we want, which is the `Packwerk::ReferenceOffense` from a set of files.
@@ -26,9 +26,9 @@ module DangerPackwerk
     sig { params(files: T::Array[String]).returns(T::Array[Packwerk::ReferenceOffense]) }
     def self.get_offenses_for_files(files)
       formatter = OffensesAggregatorFormatter.new
-      ENV['RAILS_ENV'] = 'test'
+      ENV["RAILS_ENV"] = "test"
       cli = Packwerk::Cli.new(offenses_formatter: formatter, out: StringIO.new)
-      cli.execute_command(['check', *files])
+      cli.execute_command(["check", *files])
       reference_offenses = formatter.aggregated_offenses.compact.select { |offense| offense.is_a?(Packwerk::ReferenceOffense) }
       T.cast(reference_offenses, T::Array[Packwerk::ReferenceOffense])
     end
@@ -52,22 +52,22 @@ module DangerPackwerk
       sig { override.params(offenses: T::Array[T.nilable(Packwerk::Offense)]).returns(String) }
       def show_offenses(offenses)
         @aggregated_offenses = T.unsafe(offenses)
-        ''
+        ""
       end
 
       sig { override.params(offense_collection: Packwerk::OffenseCollection, for_files: T::Set[String]).returns(String) }
       def show_stale_violations(offense_collection, for_files)
-        ''
+        ""
       end
 
       sig { override.params(strict_mode_violations: T::Array[::Packwerk::ReferenceOffense]).returns(::String) }
       def show_strict_mode_violations(strict_mode_violations)
-        ''
+        ""
       end
 
       sig { override.returns(::String) }
       def identifier
-        'danger_packwerk_offenses_aggregator'
+        "danger_packwerk_offenses_aggregator"
       end
     end
   end

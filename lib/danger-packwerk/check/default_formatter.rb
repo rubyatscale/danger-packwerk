@@ -1,7 +1,7 @@
 # typed: strict
 # frozen_string_literal: true
 
-require 'code_ownership'
+require "code_ownership"
 
 module DangerPackwerk
   module Check
@@ -32,7 +32,7 @@ module DangerPackwerk
         referencing_file = reference_offense.reference.relative_path
         referencing_file_pack = ParsePackwerk.package_from_path(referencing_file).name
         # We remove leading double colons as they feel like an implementation detail of packwerk.
-        constant_name = reference_offense.reference.constant.name.delete_prefix('::')
+        constant_name = reference_offense.reference.constant.name.delete_prefix("::")
 
         constant_source_package_name = reference_offense.reference.constant.package.name
 
@@ -40,19 +40,18 @@ module DangerPackwerk
         constant_source_package = T.must(ParsePackwerk.all.find { |p| p.name == constant_source_package_name })
         constant_source_package_ownership_info = Private::OwnershipInformation.for_package(constant_source_package, org_name)
 
-        disclaimer = 'Before you run `bin/packwerk update-todo`, check out these quick suggestions:'
+        disclaimer = "Before you run `bin/packwerk update-todo`, check out these quick suggestions:"
         referencing_code_in_right_pack = "- Does the code you are writing live in the right pack?\n  - If not, try `bin/packs move packs/destination_pack #{referencing_file}`"
         referenced_code_in_right_pack = "- Does #{constant_name} live in the right pack?\n  - If not, try `bin/packs move packs/destination_pack #{constant_location}`"
         dependency_violation_message = "- Do we actually want to depend on #{constant_source_package_name}?\n  - If so, try `bin/packs add_dependency #{referencing_file_pack} #{constant_source_package_name}`\n  - If not, what can we change about the design so we do not have to depend on #{constant_source_package_name}?"
-        team_to_work_with = constant_source_package_ownership_info.owning_team ? constant_source_package_ownership_info.markdown_link_to_github_members_no_tag : 'the pack owner'
+        team_to_work_with = constant_source_package_ownership_info.owning_team ? constant_source_package_ownership_info.markdown_link_to_github_members_no_tag : "the pack owner"
         privacy_violation_message = "- Does API in #{constant_source_package.name}/public support this use case?\n  - If not, can we work with #{team_to_work_with} to create and use a public API?\n  - If `#{constant_name}` should already be public, try `bin/packs make_public #{constant_location}`."
 
-        constant_location_url =
-          if repo_url_builder
-            repo_url_builder.call(constant_location)
-          else
-            "#{repo_link}/blob/main/#{constant_location}"
-          end
+        if repo_url_builder
+          constant_location_url = repo_url_builder.call(constant_location)
+        else
+          constant_location_url = "#{repo_link}/blob/main/#{constant_location}"
+        end
 
         if violation_types.include?(::DangerPackwerk::DEPENDENCY_VIOLATION_TYPE) && violation_types.include?(::DangerPackwerk::PRIVACY_VIOLATION_TYPE)
           <<~MESSAGE

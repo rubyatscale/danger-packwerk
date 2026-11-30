@@ -28,7 +28,7 @@ module DangerPackwerk
         violation = T.must(offenses.first)
         referencing_file_pack = ParsePackwerk.package_from_path(violation.file)
         # We remove leading double colons as they feel like an implementation detail of packwerk.
-        constant_name = violation.class_name.delete_prefix('::')
+        constant_name = violation.class_name.delete_prefix("::")
         constant_source_package_name = violation.to_package_name
 
         constant_source_package = T.must(ParsePackwerk.find(constant_source_package_name))
@@ -36,8 +36,8 @@ module DangerPackwerk
 
         package_referring_to_constant_owner = Private::OwnershipInformation.for_package(referencing_file_pack, org_name)
 
-        disclaimer = 'We noticed you ran `bin/packwerk update-todo`. Check out [the docs](https://github.com/Shopify/packwerk/blob/main/RESOLVING_VIOLATIONS.md) to see other ways to resolve violations.'
-        pluralized_violation = offenses.count > 1 ? 'these violations' : 'this violation'
+        disclaimer = "We noticed you ran `bin/packwerk update-todo`. Check out [the docs](https://github.com/Shopify/packwerk/blob/main/RESOLVING_VIOLATIONS.md) to see other ways to resolve violations."
+        pluralized_violation = offenses.count > 1 ? "these violations" : "this violation"
         request_to_add_context = "- Could you add some context as a reply here about why we needed to add #{pluralized_violation}?\n"
 
         dependency_violation_message = "- cc #{package_referring_to_constant_owner.github_team} (#{package_referring_to_constant_owner.markdown_link_to_slack_room}) for the dependency violation.\n" if package_referring_to_constant_owner.owning_team
