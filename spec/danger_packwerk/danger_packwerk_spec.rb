@@ -1,14 +1,15 @@
+# typed: false
 # frozen_string_literal: true
 
-require 'spec_helper'
+require "spec_helper"
 
 module DangerPackwerk
   RSpec.describe DangerPackwerk do
-    describe '#check' do
+    describe "#check" do
       let(:load_paths) do
         {
-          'packs/some_pack' => 'Object',
-          'packs/referencing_pack' => 'Object'
+          "packs/some_pack" => "Object",
+          "packs/referencing_pack" => "Object",
         }
       end
       let(:root_path) { nil }
@@ -16,55 +17,55 @@ module DangerPackwerk
       before do
         # These paths need to exist for ConstantResolver
         [
-          'packs/referencing_pack/some_file.rb',
-          'packs/some_pack/private_constant.rb',
-          'packs/some_pack/some_other_class.rb',
-          'packs/some_pack/my_file.rb',
-          'packs/some_pack/some_class_with_new_name.rb',
-          'packs/some_pack/some_class_with_old_name.rb'
+          "packs/referencing_pack/some_file.rb",
+          "packs/some_pack/private_constant.rb",
+          "packs/some_pack/some_other_class.rb",
+          "packs/some_pack/my_file.rb",
+          "packs/some_pack/some_class_with_new_name.rb",
+          "packs/some_pack/some_class_with_old_name.rb",
         ].each { |path| write_file(path) }
         allow(Packwerk::RailsLoadPaths).to receive(:for).and_return(load_paths)
-        write_package_yml('packs/some_pack')
+        write_package_yml("packs/some_pack")
       end
 
-      context 'using inputted formatter' do
+      context "using inputted formatter" do
         let(:packwerk) { dangerfile.packwerk }
         let(:depended_on_constant) do
-          sorbet_double(Packwerk::ConstantContext, location: 'packs/referencing_pack/some_file.rb', package: double(name: 'packs/referencing_pack'), name: '::SomeFile')
+          sorbet_double(Packwerk::ConstantContext, location: "packs/referencing_pack/some_file.rb", package: double(name: "packs/referencing_pack"), name: "::SomeFile")
         end
         let(:constant) do
-          sorbet_double(Packwerk::ConstantContext, location: 'packs/some_pack/private_constant.rb', package: double(name: 'packs/some_pack'), name: '::PrivateConstant')
+          sorbet_double(Packwerk::ConstantContext, location: "packs/some_pack/private_constant.rb", package: double(name: "packs/some_pack"), name: "::PrivateConstant")
         end
         let(:generic_dependency_violation) do
           sorbet_double(
             Packwerk::ReferenceOffense,
             reference: depended_on_reference,
             violation_type: ::DangerPackwerk::DEPENDENCY_VIOLATION_TYPE,
-            message: 'Vanilla message about dependency violations',
+            message: "Vanilla message about dependency violations",
             location: Packwerk::Node::Location.new(12, 5)
           )
         end
         let(:generic_privacy_violation) do
           sorbet_double(
             Packwerk::ReferenceOffense,
-            reference: reference,
+            reference:,
             violation_type: ::DangerPackwerk::PRIVACY_VIOLATION_TYPE,
-            message: 'Vanilla message about privacy violations',
+            message: "Vanilla message about privacy violations",
             location: Packwerk::Node::Location.new(12, 5)
           )
         end
         let(:depended_on_reference) do
           sorbet_double(
             Packwerk::Reference,
-            relative_path: 'packs/some_pack/my_file.rb',
+            relative_path: "packs/some_pack/my_file.rb",
             constant: depended_on_constant
           )
         end
         let(:reference) do
           sorbet_double(
             Packwerk::Reference,
-            relative_path: 'packs/referencing_pack/some_file.rb',
-            constant: constant
+            relative_path: "packs/referencing_pack/some_file.rb",
+            constant:
           )
         end
         let(:plugin) { packwerk }
@@ -83,26 +84,26 @@ module DangerPackwerk
         let(:packwerk_check) do
           packwerk.check(
             offenses_formatter: formatter.new,
-            root_path: root_path
+            root_path:
           )
         end
         let(:offenses) { [] }
-        let(:files_for_packwerk) { ['packs/referencing_pack/some_file.rb'] }
-        let(:modified_files) { [write_file('packs/referencing_pack/some_file.rb').to_s] }
+        let(:files_for_packwerk) { ["packs/referencing_pack/some_file.rb"] }
+        let(:modified_files) { [write_file("packs/referencing_pack/some_file.rb").to_s] }
 
         before do
-          write_file('package.yml', <<~YML)
+          write_file("package.yml", <<~YML)
             enforce_dependencies: true
             enforce_privacy: true
           YML
-          allow_any_instance_of(Packwerk::Cli).to receive(:execute_command).with(['check', *files_for_packwerk])
+          allow_any_instance_of(Packwerk::Cli).to receive(:execute_command).with(["check", *files_for_packwerk])
           allow_any_instance_of(PackwerkWrapper::OffensesAggregatorFormatter).to receive(:aggregated_offenses).and_return(offenses)
         end
 
-        context 'when there are syntax errors in analyzed files' do
+        context "when there are syntax errors in analyzed files" do
           let(:offenses) { [sorbet_double(Packwerk::Parsers::ParseResult)] }
 
-          it 'exits gracefully' do
+          it "exits gracefully" do
             packwerk_check
             expect(dangerfile.status_report[:warnings]).to be_empty
             expect(dangerfile.status_report[:errors]).to be_empty
@@ -111,10 +112,10 @@ module DangerPackwerk
           end
         end
 
-        context 'when the only files modified are ones that packwerk ignores' do
-          let(:modified_files) { [write_file('frontend/javascript/some_file.js').to_s] }
+        context "when the only files modified are ones that packwerk ignores" do
+          let(:modified_files) { [write_file("frontend/javascript/some_file.js").to_s] }
 
-          it 'leaves an inline comment helping the user figure out what to do next' do
+          it "leaves an inline comment helping the user figure out what to do next" do
             expect_any_instance_of(Packwerk::Cli).not_to receive(:execute_command)
             packwerk_check
             expect(dangerfile.status_report[:warnings]).to be_empty
@@ -124,10 +125,10 @@ module DangerPackwerk
           end
         end
 
-        context 'when there is a new privacy violation when running packwerk check' do
+        context "when there is a new privacy violation when running packwerk check" do
           let(:offenses) { [generic_privacy_violation] }
 
-          it 'leaves an inline comment helping the user figure out what to do next' do
+          it "leaves an inline comment helping the user figure out what to do next" do
             packwerk_check
             expect(dangerfile.status_report[:warnings]).to be_empty
             expect(dangerfile.status_report[:errors]).to be_empty
@@ -138,17 +139,17 @@ module DangerPackwerk
               Vanilla message about privacy violations [::PrivateConstant](https://github.com/MyOrg/my_repo/blob/my_branch/packs/some_pack/private_constant.rb)
             MSG
             expect(actual_markdown.line).to eq 12
-            expect(actual_markdown.file).to eq 'packs/referencing_pack/some_file.rb'
+            expect(actual_markdown.file).to eq "packs/referencing_pack/some_file.rb"
             expect(actual_markdown.type).to eq :markdown
           end
 
-          context 'when the failure is in a renamed file' do
-            let(:renamed_file) { write_file('packs/referencing_pack/some_file.rb') }
-            let(:modified_file) { 'packs/referencing_pack/some_file_with_old_name.rb' }
+          context "when the failure is in a renamed file" do
+            let(:renamed_file) { write_file("packs/referencing_pack/some_file.rb") }
+            let(:modified_file) { "packs/referencing_pack/some_file_with_old_name.rb" }
             let(:modified_files) { [modified_file] }
             let(:renamed_files) { [{ before: modified_file, after: renamed_file.to_s }] }
 
-            it 'leaves an inline comment helping the user figure out what to do next' do
+            it "leaves an inline comment helping the user figure out what to do next" do
               packwerk_check
               expect(dangerfile.status_report[:warnings]).to be_empty
               expect(dangerfile.status_report[:errors]).to be_empty
@@ -159,16 +160,16 @@ module DangerPackwerk
                 Vanilla message about privacy violations [::PrivateConstant](https://github.com/MyOrg/my_repo/blob/my_branch/packs/some_pack/private_constant.rb)
               MSG
               expect(actual_markdown.line).to eq 12
-              expect(actual_markdown.file).to eq 'packs/referencing_pack/some_file.rb'
+              expect(actual_markdown.file).to eq "packs/referencing_pack/some_file.rb"
               expect(actual_markdown.type).to eq :markdown
             end
           end
         end
 
-        context 'when there is a new dependency violation when running packwerk check' do
+        context "when there is a new dependency violation when running packwerk check" do
           let(:offenses) { [generic_dependency_violation] }
 
-          it 'leaves an inline comment helping the user figure out what to do next' do
+          it "leaves an inline comment helping the user figure out what to do next" do
             packwerk_check
             expect(dangerfile.status_report[:warnings]).to be_empty
             expect(dangerfile.status_report[:errors]).to be_empty
@@ -179,15 +180,15 @@ module DangerPackwerk
               Vanilla message about dependency violations [::SomeFile](https://github.com/MyOrg/my_repo/blob/my_branch/packs/referencing_pack/some_file.rb)
             MSG
             expect(actual_markdown.line).to eq 12
-            expect(actual_markdown.file).to eq 'packs/some_pack/my_file.rb'
+            expect(actual_markdown.file).to eq "packs/some_pack/my_file.rb"
             expect(actual_markdown.type).to eq :markdown
           end
         end
 
-        context 'when there is a new dependency and privacy violation when running packwerk check' do
+        context "when there is a new dependency and privacy violation when running packwerk check" do
           let(:offenses) { [generic_dependency_violation, generic_privacy_violation] }
 
-          it 'leaves an inline comment helping the user figure out what to do next' do
+          it "leaves an inline comment helping the user figure out what to do next" do
             packwerk_check
             expect(dangerfile.status_report[:warnings]).to be_empty
             expect(dangerfile.status_report[:errors]).to be_empty
@@ -199,7 +200,7 @@ module DangerPackwerk
               Vanilla message about dependency violations [::SomeFile](https://github.com/MyOrg/my_repo/blob/my_branch/packs/referencing_pack/some_file.rb)
             MSG
             expect(actual_markdown.line).to eq 12
-            expect(actual_markdown.file).to eq 'packs/some_pack/my_file.rb'
+            expect(actual_markdown.file).to eq "packs/some_pack/my_file.rb"
             expect(actual_markdown.type).to eq :markdown
 
             actual_markdown = actual_markdowns[1]
@@ -207,19 +208,19 @@ module DangerPackwerk
               Vanilla message about privacy violations [::PrivateConstant](https://github.com/MyOrg/my_repo/blob/my_branch/packs/some_pack/private_constant.rb)
             MSG
             expect(actual_markdown.line).to eq 12
-            expect(actual_markdown.file).to eq 'packs/referencing_pack/some_file.rb'
+            expect(actual_markdown.file).to eq "packs/referencing_pack/some_file.rb"
             expect(actual_markdown.type).to eq :markdown
           end
         end
 
-        context 'when app is in a subfolder in git repo' do
-          let(:root_path) { 'parent_folder/' }
+        context "when app is in a subfolder in git repo" do
+          let(:root_path) { "parent_folder/" }
           let(:modified_files) { ["#{root_path}packs/referencing_pack/some_file.rb"] }
           let(:offenses) { [generic_dependency_violation, generic_privacy_violation] }
 
-          before { write_file('packs/referencing_pack/some_file.rb') }
+          before { write_file("packs/referencing_pack/some_file.rb") }
 
-          it 'leaves an inline comment helping the user figure out what to do next' do
+          it "leaves an inline comment helping the user figure out what to do next" do
             packwerk_check
 
             expect(dangerfile.status_report[:warnings]).to be_empty
@@ -244,8 +245,8 @@ module DangerPackwerk
             expect(actual_markdown.type).to eq :markdown
           end
 
-          context 'when the failure is in a renamed file' do
-            before { write_file('packs/referencing_pack/some_file.rb') }
+          context "when the failure is in a renamed file" do
+            before { write_file("packs/referencing_pack/some_file.rb") }
 
             let(:renamed_file) { "#{root_path}packs/referencing_pack/some_file.rb" }
             let(:modified_file) { "#{root_path}packs/referencing_pack/some_file_with_old_name.rb" }
@@ -255,7 +256,7 @@ module DangerPackwerk
 
             let(:offenses) { [generic_privacy_violation] }
 
-            it 'leaves an inline comment helping the user figure out what to do next' do
+            it "leaves an inline comment helping the user figure out what to do next" do
               packwerk_check
               expect(dangerfile.status_report[:warnings]).to be_empty
               expect(dangerfile.status_report[:errors]).to be_empty
@@ -272,14 +273,14 @@ module DangerPackwerk
           end
         end
 
-        context 'when there are violations on the same constant' do
-          context 'with default (per constant per line)' do
-            context 'on the same line' do
+        context "when there are violations on the same constant" do
+          context "with default (per constant per line)" do
+            context "on the same line" do
               let(:reference) do
                 sorbet_double(
                   Packwerk::Reference,
-                  relative_path: 'packs/referencing_pack/some_file.rb',
-                  constant: constant
+                  relative_path: "packs/referencing_pack/some_file.rb",
+                  constant:
                 )
               end
 
@@ -287,22 +288,22 @@ module DangerPackwerk
                 [
                   sorbet_double(
                     Packwerk::ReferenceOffense,
-                    reference: reference,
+                    reference:,
                     violation_type: ::DangerPackwerk::PRIVACY_VIOLATION_TYPE,
-                    message: 'Vanilla message about privacy violations',
+                    message: "Vanilla message about privacy violations",
                     location: Packwerk::Node::Location.new(12, 15)
                   ),
                   sorbet_double(
                     Packwerk::ReferenceOffense,
-                    reference: reference,
+                    reference:,
                     violation_type: ::DangerPackwerk::DEPENDENCY_VIOLATION_TYPE,
-                    message: 'Vanilla message about dependency violations',
+                    message: "Vanilla message about dependency violations",
                     location: Packwerk::Node::Location.new(12, 15)
-                  )
+                  ),
                 ]
               end
 
-              it 'leaves one comment' do
+              it "leaves one comment" do
                 packwerk_check
                 expect(dangerfile.status_report[:warnings]).to be_empty
                 expect(dangerfile.status_report[:errors]).to be_empty
@@ -315,17 +316,17 @@ module DangerPackwerk
                   Vanilla message about dependency violations [::PrivateConstant](https://github.com/MyOrg/my_repo/blob/my_branch/packs/some_pack/private_constant.rb)
                 MSG
                 expect(actual_markdown.line).to eq 12
-                expect(actual_markdown.file).to eq 'packs/referencing_pack/some_file.rb'
+                expect(actual_markdown.file).to eq "packs/referencing_pack/some_file.rb"
                 expect(actual_markdown.type).to eq :markdown
               end
             end
 
-            context 'within the same file' do
+            context "within the same file" do
               let(:reference) do
                 sorbet_double(
                   Packwerk::Reference,
-                  relative_path: 'packs/referencing_pack/some_file.rb',
-                  constant: constant
+                  relative_path: "packs/referencing_pack/some_file.rb",
+                  constant:
                 )
               end
 
@@ -333,22 +334,22 @@ module DangerPackwerk
                 [
                   sorbet_double(
                     Packwerk::ReferenceOffense,
-                    reference: reference,
+                    reference:,
                     violation_type: ::DangerPackwerk::PRIVACY_VIOLATION_TYPE,
-                    message: 'Vanilla message about privacy violations',
+                    message: "Vanilla message about privacy violations",
                     location: Packwerk::Node::Location.new(12, 5)
                   ),
                   sorbet_double(
                     Packwerk::ReferenceOffense,
-                    reference: reference,
+                    reference:,
                     violation_type: ::DangerPackwerk::PRIVACY_VIOLATION_TYPE,
-                    message: 'Vanilla message about privacy violations',
+                    message: "Vanilla message about privacy violations",
                     location: Packwerk::Node::Location.new(22, 5)
-                  )
+                  ),
                 ]
               end
 
-              it 'leaves a comment for each violation' do
+              it "leaves a comment for each violation" do
                 packwerk_check
                 expect(dangerfile.status_report[:warnings]).to be_empty
                 expect(dangerfile.status_report[:errors]).to be_empty
@@ -361,7 +362,7 @@ module DangerPackwerk
                   Vanilla message about privacy violations [::PrivateConstant](https://github.com/MyOrg/my_repo/blob/my_branch/packs/some_pack/private_constant.rb)
                 MSG
                 expect(first_actual_markdown.line).to eq 12
-                expect(first_actual_markdown.file).to eq 'packs/referencing_pack/some_file.rb'
+                expect(first_actual_markdown.file).to eq "packs/referencing_pack/some_file.rb"
                 expect(first_actual_markdown.type).to eq :markdown
 
                 second_actual_markdown = actual_markdowns.last
@@ -369,40 +370,40 @@ module DangerPackwerk
                   Vanilla message about privacy violations [::PrivateConstant](https://github.com/MyOrg/my_repo/blob/my_branch/packs/some_pack/private_constant.rb)
                 MSG
                 expect(second_actual_markdown.line).to eq 22
-                expect(second_actual_markdown.file).to eq 'packs/referencing_pack/some_file.rb'
+                expect(second_actual_markdown.file).to eq "packs/referencing_pack/some_file.rb"
                 expect(second_actual_markdown.type).to eq :markdown
               end
             end
 
-            context 'within the same pack' do
+            context "within the same pack" do
               let(:offenses) do
                 [
                   sorbet_double(
                     Packwerk::ReferenceOffense,
                     reference: sorbet_double(
                       Packwerk::Reference,
-                      relative_path: 'packs/referencing_pack/some_file.rb',
-                      constant: constant
+                      relative_path: "packs/referencing_pack/some_file.rb",
+                      constant:
                     ),
                     violation_type: ::DangerPackwerk::PRIVACY_VIOLATION_TYPE,
-                    message: 'Vanilla message about privacy violations',
+                    message: "Vanilla message about privacy violations",
                     location: Packwerk::Node::Location.new(12, 5)
                   ),
                   sorbet_double(
                     Packwerk::ReferenceOffense,
                     reference: sorbet_double(
                       Packwerk::Reference,
-                      relative_path: 'packs/referencing_pack/some_other_file.rb',
-                      constant: constant
+                      relative_path: "packs/referencing_pack/some_other_file.rb",
+                      constant:
                     ),
                     violation_type: ::DangerPackwerk::PRIVACY_VIOLATION_TYPE,
-                    message: 'Vanilla message about privacy violations',
+                    message: "Vanilla message about privacy violations",
                     location: Packwerk::Node::Location.new(12, 5)
-                  )
+                  ),
                 ]
               end
 
-              it 'leaves a comment for each violation' do
+              it "leaves a comment for each violation" do
                 packwerk_check
                 expect(dangerfile.status_report[:warnings]).to be_empty
                 expect(dangerfile.status_report[:errors]).to be_empty
@@ -415,7 +416,7 @@ module DangerPackwerk
                   Vanilla message about privacy violations [::PrivateConstant](https://github.com/MyOrg/my_repo/blob/my_branch/packs/some_pack/private_constant.rb)
                 MSG
                 expect(first_actual_markdown.line).to eq 12
-                expect(first_actual_markdown.file).to eq 'packs/referencing_pack/some_file.rb'
+                expect(first_actual_markdown.file).to eq "packs/referencing_pack/some_file.rb"
                 expect(first_actual_markdown.type).to eq :markdown
 
                 second_actual_markdown = actual_markdowns.last
@@ -423,40 +424,40 @@ module DangerPackwerk
                   Vanilla message about privacy violations [::PrivateConstant](https://github.com/MyOrg/my_repo/blob/my_branch/packs/some_pack/private_constant.rb)
                 MSG
                 expect(second_actual_markdown.line).to eq 12
-                expect(second_actual_markdown.file).to eq 'packs/referencing_pack/some_other_file.rb'
+                expect(second_actual_markdown.file).to eq "packs/referencing_pack/some_other_file.rb"
                 expect(second_actual_markdown.type).to eq :markdown
               end
             end
 
-            context 'across different packs' do
+            context "across different packs" do
               let(:offenses) do
                 [
                   sorbet_double(
                     Packwerk::ReferenceOffense,
                     reference: sorbet_double(
                       Packwerk::Reference,
-                      relative_path: 'packs/referencing_pack/some_file.rb',
-                      constant: constant
+                      relative_path: "packs/referencing_pack/some_file.rb",
+                      constant:
                     ),
                     violation_type: ::DangerPackwerk::PRIVACY_VIOLATION_TYPE,
-                    message: 'Vanilla message about privacy violations',
+                    message: "Vanilla message about privacy violations",
                     location: Packwerk::Node::Location.new(12, 5)
                   ),
                   sorbet_double(
                     Packwerk::ReferenceOffense,
                     reference: sorbet_double(
                       Packwerk::Reference,
-                      relative_path: 'packs/another_referencing_pack/some_file.rb',
-                      constant: constant
+                      relative_path: "packs/another_referencing_pack/some_file.rb",
+                      constant:
                     ),
                     violation_type: ::DangerPackwerk::PRIVACY_VIOLATION_TYPE,
-                    message: 'Vanilla message about privacy violations',
+                    message: "Vanilla message about privacy violations",
                     location: Packwerk::Node::Location.new(12, 5)
-                  )
+                  ),
                 ]
               end
 
-              it 'leaves a comment for each violation' do
+              it "leaves a comment for each violation" do
                 packwerk_check
                 expect(dangerfile.status_report[:warnings]).to be_empty
                 expect(dangerfile.status_report[:errors]).to be_empty
@@ -469,7 +470,7 @@ module DangerPackwerk
                   Vanilla message about privacy violations [::PrivateConstant](https://github.com/MyOrg/my_repo/blob/my_branch/packs/some_pack/private_constant.rb)
                 MSG
                 expect(first_actual_markdown.line).to eq 12
-                expect(first_actual_markdown.file).to eq 'packs/referencing_pack/some_file.rb'
+                expect(first_actual_markdown.file).to eq "packs/referencing_pack/some_file.rb"
                 expect(first_actual_markdown.type).to eq :markdown
 
                 second_actual_markdown = actual_markdowns.last
@@ -477,13 +478,13 @@ module DangerPackwerk
                   Vanilla message about privacy violations [::PrivateConstant](https://github.com/MyOrg/my_repo/blob/my_branch/packs/some_pack/private_constant.rb)
                 MSG
                 expect(second_actual_markdown.line).to eq 12
-                expect(second_actual_markdown.file).to eq 'packs/another_referencing_pack/some_file.rb'
+                expect(second_actual_markdown.file).to eq "packs/another_referencing_pack/some_file.rb"
                 expect(second_actual_markdown.type).to eq :markdown
               end
             end
           end
 
-          context 'with grouping per constant per pack' do
+          context "with grouping per constant per pack" do
             let(:packwerk_check) do
               packwerk.check(
                 offenses_formatter: formatter.new,
@@ -491,12 +492,12 @@ module DangerPackwerk
               )
             end
 
-            context 'on the same line' do
+            context "on the same line" do
               let(:reference) do
                 sorbet_double(
                   Packwerk::Reference,
-                  relative_path: 'packs/referencing_pack/some_file.rb',
-                  constant: constant
+                  relative_path: "packs/referencing_pack/some_file.rb",
+                  constant:
                 )
               end
 
@@ -504,22 +505,22 @@ module DangerPackwerk
                 [
                   sorbet_double(
                     Packwerk::ReferenceOffense,
-                    reference: reference,
+                    reference:,
                     violation_type: ::DangerPackwerk::PRIVACY_VIOLATION_TYPE,
-                    message: 'Vanilla message about privacy violations',
+                    message: "Vanilla message about privacy violations",
                     location: Packwerk::Node::Location.new(12, 15)
                   ),
                   sorbet_double(
                     Packwerk::ReferenceOffense,
-                    reference: reference,
+                    reference:,
                     violation_type: ::DangerPackwerk::DEPENDENCY_VIOLATION_TYPE,
-                    message: 'Vanilla message about dependency violations',
+                    message: "Vanilla message about dependency violations",
                     location: Packwerk::Node::Location.new(12, 15)
-                  )
+                  ),
                 ]
               end
 
-              it 'leaves one comment' do
+              it "leaves one comment" do
                 packwerk_check
                 expect(dangerfile.status_report[:warnings]).to be_empty
                 expect(dangerfile.status_report[:errors]).to be_empty
@@ -532,17 +533,17 @@ module DangerPackwerk
                   Vanilla message about dependency violations [::PrivateConstant](https://github.com/MyOrg/my_repo/blob/my_branch/packs/some_pack/private_constant.rb)
                 MSG
                 expect(actual_markdown.line).to eq 12
-                expect(actual_markdown.file).to eq 'packs/referencing_pack/some_file.rb'
+                expect(actual_markdown.file).to eq "packs/referencing_pack/some_file.rb"
                 expect(actual_markdown.type).to eq :markdown
               end
             end
 
-            context 'within the same file' do
+            context "within the same file" do
               let(:reference) do
                 sorbet_double(
                   Packwerk::Reference,
-                  relative_path: 'packs/referencing_pack/some_file.rb',
-                  constant: constant
+                  relative_path: "packs/referencing_pack/some_file.rb",
+                  constant:
                 )
               end
 
@@ -550,22 +551,22 @@ module DangerPackwerk
                 [
                   sorbet_double(
                     Packwerk::ReferenceOffense,
-                    reference: reference,
+                    reference:,
                     violation_type: ::DangerPackwerk::PRIVACY_VIOLATION_TYPE,
-                    message: 'Vanilla message about privacy violations',
+                    message: "Vanilla message about privacy violations",
                     location: Packwerk::Node::Location.new(12, 5)
                   ),
                   sorbet_double(
                     Packwerk::ReferenceOffense,
-                    reference: reference,
+                    reference:,
                     violation_type: ::DangerPackwerk::PRIVACY_VIOLATION_TYPE,
-                    message: 'Vanilla message about privacy violations',
+                    message: "Vanilla message about privacy violations",
                     location: Packwerk::Node::Location.new(22, 5)
-                  )
+                  ),
                 ]
               end
 
-              it 'leaves one comment' do
+              it "leaves one comment" do
                 packwerk_check
                 expect(dangerfile.status_report[:warnings]).to be_empty
                 expect(dangerfile.status_report[:errors]).to be_empty
@@ -578,40 +579,40 @@ module DangerPackwerk
                   Vanilla message about privacy violations [::PrivateConstant](https://github.com/MyOrg/my_repo/blob/my_branch/packs/some_pack/private_constant.rb)
                 MSG
                 expect(actual_markdown.line).to eq 12
-                expect(actual_markdown.file).to eq 'packs/referencing_pack/some_file.rb'
+                expect(actual_markdown.file).to eq "packs/referencing_pack/some_file.rb"
                 expect(actual_markdown.type).to eq :markdown
               end
             end
 
-            context 'within the same pack' do
+            context "within the same pack" do
               let(:offenses) do
                 [
                   sorbet_double(
                     Packwerk::ReferenceOffense,
                     reference: sorbet_double(
                       Packwerk::Reference,
-                      relative_path: 'packs/referencing_pack/some_file.rb',
-                      constant: constant
+                      relative_path: "packs/referencing_pack/some_file.rb",
+                      constant:
                     ),
                     violation_type: ::DangerPackwerk::PRIVACY_VIOLATION_TYPE,
-                    message: 'Vanilla message about privacy violations',
+                    message: "Vanilla message about privacy violations",
                     location: Packwerk::Node::Location.new(12, 5)
                   ),
                   sorbet_double(
                     Packwerk::ReferenceOffense,
                     reference: sorbet_double(
                       Packwerk::Reference,
-                      relative_path: 'packs/referencing_pack/some_other_file.rb',
-                      constant: constant
+                      relative_path: "packs/referencing_pack/some_other_file.rb",
+                      constant:
                     ),
                     violation_type: ::DangerPackwerk::PRIVACY_VIOLATION_TYPE,
-                    message: 'Vanilla message about privacy violations',
+                    message: "Vanilla message about privacy violations",
                     location: Packwerk::Node::Location.new(12, 5)
-                  )
+                  ),
                 ]
               end
 
-              it 'leaves one comment' do
+              it "leaves one comment" do
                 packwerk_check
                 expect(dangerfile.status_report[:warnings]).to be_empty
                 expect(dangerfile.status_report[:errors]).to be_empty
@@ -624,18 +625,18 @@ module DangerPackwerk
                   Vanilla message about privacy violations [::PrivateConstant](https://github.com/MyOrg/my_repo/blob/my_branch/packs/some_pack/private_constant.rb)
                 MSG
                 expect(actual_markdown.line).to eq 12
-                expect(actual_markdown.file).to eq 'packs/referencing_pack/some_file.rb'
+                expect(actual_markdown.file).to eq "packs/referencing_pack/some_file.rb"
                 expect(actual_markdown.type).to eq :markdown
               end
             end
 
-            context 'across different packs' do
+            context "across different packs" do
               before do
-                write_file('packs/referencing_pack/package.yml', <<~YML)
+                write_file("packs/referencing_pack/package.yml", <<~YML)
                   enforce_dependencies: true
                   enforce_privacy: true
                 YML
-                write_file('packs/another_referencing_pack/package.yml', <<~YML)
+                write_file("packs/another_referencing_pack/package.yml", <<~YML)
                   enforce_dependencies: true
                   enforce_privacy: true
                 YML
@@ -647,28 +648,28 @@ module DangerPackwerk
                     Packwerk::ReferenceOffense,
                     reference: sorbet_double(
                       Packwerk::Reference,
-                      relative_path: 'packs/referencing_pack/some_file.rb',
-                      constant: constant
+                      relative_path: "packs/referencing_pack/some_file.rb",
+                      constant:
                     ),
                     violation_type: ::DangerPackwerk::PRIVACY_VIOLATION_TYPE,
-                    message: 'Vanilla message about privacy violations',
+                    message: "Vanilla message about privacy violations",
                     location: Packwerk::Node::Location.new(12, 5)
                   ),
                   sorbet_double(
                     Packwerk::ReferenceOffense,
                     reference: sorbet_double(
                       Packwerk::Reference,
-                      relative_path: 'packs/another_referencing_pack/some_file.rb',
-                      constant: constant
+                      relative_path: "packs/another_referencing_pack/some_file.rb",
+                      constant:
                     ),
                     violation_type: ::DangerPackwerk::PRIVACY_VIOLATION_TYPE,
-                    message: 'Vanilla message about privacy violations',
+                    message: "Vanilla message about privacy violations",
                     location: Packwerk::Node::Location.new(12, 5)
-                  )
+                  ),
                 ]
               end
 
-              it 'leaves a comment for each violation' do
+              it "leaves a comment for each violation" do
                 packwerk_check
                 expect(dangerfile.status_report[:warnings]).to be_empty
                 expect(dangerfile.status_report[:errors]).to be_empty
@@ -681,7 +682,7 @@ module DangerPackwerk
                   Vanilla message about privacy violations [::PrivateConstant](https://github.com/MyOrg/my_repo/blob/my_branch/packs/some_pack/private_constant.rb)
                 MSG
                 expect(first_actual_markdown.line).to eq 12
-                expect(first_actual_markdown.file).to eq 'packs/referencing_pack/some_file.rb'
+                expect(first_actual_markdown.file).to eq "packs/referencing_pack/some_file.rb"
                 expect(first_actual_markdown.type).to eq :markdown
 
                 second_actual_markdown = actual_markdowns.last
@@ -689,28 +690,28 @@ module DangerPackwerk
                   Vanilla message about privacy violations [::PrivateConstant](https://github.com/MyOrg/my_repo/blob/my_branch/packs/some_pack/private_constant.rb)
                 MSG
                 expect(second_actual_markdown.line).to eq 12
-                expect(second_actual_markdown.file).to eq 'packs/another_referencing_pack/some_file.rb'
+                expect(second_actual_markdown.file).to eq "packs/another_referencing_pack/some_file.rb"
                 expect(second_actual_markdown.type).to eq :markdown
               end
             end
           end
         end
 
-        context 'when there are 100 new violations when running packwerk check' do
+        context "when there are 100 new violations when running packwerk check" do
           let(:offenses) do
             100.times.to_a.map do |i|
               sorbet_double(
                 Packwerk::ReferenceOffense,
                 violation_type: ::DangerPackwerk::DEPENDENCY_VIOLATION_TYPE,
-                reference: reference,
-                message: 'blah',
+                reference:,
+                message: "blah",
                 location: Packwerk::Node::Location.new(i, 5)
               )
             end
           end
 
-          context 'the user has not passed in max comments' do
-            it 'stops commenting after 15 comments' do
+          context "the user has not passed in max comments" do
+            it "stops commenting after 15 comments" do
               packwerk_check
               expect(dangerfile.status_report[:warnings]).to be_empty
               expect(dangerfile.status_report[:errors]).to be_empty
@@ -719,8 +720,8 @@ module DangerPackwerk
             end
           end
 
-          context 'the user has passed in max comments' do
-            it 'stops commenting after the user configured number of comments' do
+          context "the user has passed in max comments" do
+            it "stops commenting after the user configured number of comments" do
               packwerk.check(offenses_formatter: formatter.new, max_comments: 3)
               expect(dangerfile.status_report[:warnings]).to be_empty
               expect(dangerfile.status_report[:errors]).to be_empty
@@ -730,32 +731,32 @@ module DangerPackwerk
           end
         end
 
-        context 'the user has passed fail_build' do
-          context 'there are offenses' do
+        context "the user has passed fail_build" do
+          context "there are offenses" do
             let(:offenses) { [generic_dependency_violation, generic_privacy_violation] }
 
-            it 'fails the build' do
+            it "fails the build" do
               packwerk.check(
                 offenses_formatter: formatter.new,
                 fail_build: true
               )
               expect(dangerfile.status_report[:warnings]).to be_empty
-              expect(dangerfile.status_report[:errors]).to eq(['Packwerk violations were detected! Please resolve them to unblock the build.'])
+              expect(dangerfile.status_report[:errors]).to eq(["Packwerk violations were detected! Please resolve them to unblock the build."])
             end
           end
 
-          context 'the user has passed in a failure message and there are offenses' do
+          context "the user has passed in a failure message and there are offenses" do
             let(:offenses) { [generic_dependency_violation, generic_privacy_violation] }
 
-            it 'fails the build' do
-              packwerk.check(offenses_formatter: formatter.new, fail_build: true, failure_message: 'Custom error message!')
+            it "fails the build" do
+              packwerk.check(offenses_formatter: formatter.new, fail_build: true, failure_message: "Custom error message!")
               expect(dangerfile.status_report[:warnings]).to be_empty
-              expect(dangerfile.status_report[:errors]).to eq(['Custom error message!'])
+              expect(dangerfile.status_report[:errors]).to eq(["Custom error message!"])
             end
           end
 
-          context 'there are no offenses' do
-            it 'does not fail the build' do
+          context "there are no offenses" do
+            it "does not fail the build" do
               packwerk.check(offenses_formatter: formatter.new, fail_build: true)
               expect(dangerfile.status_report[:warnings]).to be_empty
               expect(dangerfile.status_report[:errors]).to be_empty
@@ -763,44 +764,44 @@ module DangerPackwerk
           end
         end
 
-        context 'the user has configured on_failure' do
+        context "the user has configured on_failure" do
           let(:offenses) { [generic_dependency_violation, generic_privacy_violation] }
 
-          it 'fails the build' do
+          it "fails the build" do
             on_failure_called_message = false
             packwerk.check(
               offenses_formatter: formatter.new,
-              on_failure: lambda { |offenses|
+              on_failure: -> (offenses) do
                 on_failure_called_message = "`on_failure` called with #{offenses.count} offenses"
-              }
+              end
             )
-            expect(on_failure_called_message).to eq '`on_failure` called with 2 offenses'
+            expect(on_failure_called_message).to eq "`on_failure` called with 2 offenses"
           end
         end
 
-        context 'when there are new violations on renamed files' do
+        context "when there are new violations on renamed files" do
           let(:files_for_packwerk) do
             [
-              'packs/referencing_pack/some_file.rb',
-              'packs/some_pack/some_class_with_new_name.rb'
+              "packs/referencing_pack/some_file.rb",
+              "packs/some_pack/some_class_with_new_name.rb",
             ]
           end
           let(:renamed_files) do
             [
               {
-                after: 'packs/some_pack/some_class_with_new_name.rb',
-                before: 'packs/some_pack/some_class_with_old_name.rb'
-              }
+                after: "packs/some_pack/some_class_with_new_name.rb",
+                before: "packs/some_pack/some_class_with_old_name.rb",
+              },
             ]
           end
 
           let(:depended_on_constant) do
-            sorbet_double(Packwerk::ConstantContext, name: 'SomeClassWithNewName')
+            sorbet_double(Packwerk::ConstantContext, name: "SomeClassWithNewName")
           end
 
           let(:offenses) { [generic_dependency_violation] }
 
-          it 'does not leave an inline comment' do
+          it "does not leave an inline comment" do
             packwerk_check
             expect(dangerfile.status_report[:warnings]).to be_empty
             expect(dangerfile.status_report[:errors]).to be_empty
@@ -808,69 +809,69 @@ module DangerPackwerk
           end
         end
 
-        context 'when there is a new unknown violation when running packwerk check' do
+        context "when there is a new unknown violation when running packwerk check" do
           let(:unknown_violation) do
             sorbet_double(
               Packwerk::ReferenceOffense,
-              reference: reference,
-              violation_type: 'unknown',
-              message: 'Some unknown message',
+              reference:,
+              violation_type: "unknown",
+              message: "Some unknown message",
               location: Packwerk::Node::Location.new(12, 5)
             )
           end
           let(:offenses) { [unknown_violation] }
 
-          it 'does not leave an inline comment helping the user figure out what to do next' do
+          it "does not leave an inline comment helping the user figure out what to do next" do
             packwerk.check(offenses_formatter: formatter.new)
             expect(dangerfile.status_report[:warnings]).to be_empty
             expect(dangerfile.status_report[:errors]).to be_empty
             expect(dangerfile.status_report[:markdowns]).to be_empty
           end
 
-          context 'user has specified to receive comments about these unknown violations' do
-            it 'does leave an inline comment helping the user figure out what to do next' do
-              packwerk.check(violation_types: ['unknown'], offenses_formatter: formatter.new)
+          context "user has specified to receive comments about these unknown violations" do
+            it "does leave an inline comment helping the user figure out what to do next" do
+              packwerk.check(violation_types: ["unknown"], offenses_formatter: formatter.new)
               expect(dangerfile.status_report[:warnings]).to be_empty
               expect(dangerfile.status_report[:errors]).to be_empty
               actual_markdowns = dangerfile.status_report[:markdowns]
               expect(actual_markdowns.count).to eq 1
               actual_markdown = actual_markdowns.first
-              expect(actual_markdown.message).to eq 'Some unknown message [::PrivateConstant](https://github.com/MyOrg/my_repo/blob/my_branch/packs/some_pack/private_constant.rb)'
+              expect(actual_markdown.message).to eq "Some unknown message [::PrivateConstant](https://github.com/MyOrg/my_repo/blob/my_branch/packs/some_pack/private_constant.rb)"
               expect(actual_markdown.line).to eq 12
-              expect(actual_markdown.file).to eq 'packs/referencing_pack/some_file.rb'
+              expect(actual_markdown.file).to eq "packs/referencing_pack/some_file.rb"
               expect(actual_markdown.type).to eq :markdown
             end
           end
         end
       end
 
-      context 'using default formatter' do
+      context "using default formatter" do
         subject do
           danger_packwerk.check(
             grouping_strategy: DangerPackwerk::PerConstantPerPackGrouping,
             offenses_formatter: Check::DefaultFormatter.new(
-              custom_help_message: 'Need help? Join us in #ruby-modularity or see go/packs.'
+              custom_help_message: "Need help? Join us in #ruby-modularity or see go/packs."
             )
           )
         end
 
         before do
           ParsePackwerk.bust_cache!
-          write_package_yml('packs/referencing_package')
-          write_package_yml('packs/gusto_slack')
+          write_package_yml("packs/referencing_package")
+          write_package_yml("packs/gusto_slack")
 
           allow(CodeOwnership).to receive(:for_package) do |package|
-            if package.name == 'packs/referencing_package' # :
-              CodeTeams.find('Other Team')
-            elsif package.name == 'packs/gusto_slack'
-              CodeTeams.find('Product Infrastructure Backend')
+            if package.name == "packs/referencing_package" # :
+              CodeTeams.find("Other Team")
+            elsif package.name == "packs/gusto_slack"
+              CodeTeams.find("Product Infrastructure Backend")
             end
           end
 
           allow_any_instance_of(Packwerk::Cli).to receive(:execute_command)
           allow_any_instance_of(::DangerPackwerk::PackwerkWrapper::OffensesAggregatorFormatter).to receive(:aggregated_offenses).and_return(offenses)
 
-          write_file('config/teams/product_infrastructure.yml', <<~YML)
+          write_file("config/teams/product_infrastructure.yml", <<~YML)
             name: Product Infrastructure Backend
             github:
               team: '@MyOrg/product-infrastructure'
@@ -880,7 +881,7 @@ module DangerPackwerk
               room_for_humans: '#prod-infra'
           YML
 
-          write_file('config/teams/other_team.yml', <<~YML)
+          write_file("config/teams/other_team.yml", <<~YML)
             name: Other Team
             github:
               team: '@MyOrg/other-team'
@@ -896,7 +897,7 @@ module DangerPackwerk
           sorbet_double(
             Packwerk::ReferenceOffense,
             violation_type: ::DangerPackwerk::PRIVACY_VIOLATION_TYPE,
-            reference: reference,
+            reference:,
             location: Packwerk::Node::Location.new(12, 5)
           )
         end
@@ -904,31 +905,31 @@ module DangerPackwerk
           sorbet_double(
             Packwerk::ReferenceOffense,
             violation_type: ::DangerPackwerk::DEPENDENCY_VIOLATION_TYPE,
-            reference: reference,
+            reference:,
             location: Packwerk::Node::Location.new(12, 5)
           )
         end
         let(:constant) do
-          sorbet_double(Packwerk::ConstantContext, package: slack_package, name: '::PrivateConstant', location: 'packs/gusto_slack/app/services/private_constant.rb')
+          sorbet_double(Packwerk::ConstantContext, package: slack_package, name: "::PrivateConstant", location: "packs/gusto_slack/app/services/private_constant.rb")
         end
         let(:reference) do
           sorbet_double(
             Packwerk::Reference,
             package: referencing_package,
-            relative_path: 'packs/referencing_package/some_file.rb',
-            constant: constant
+            relative_path: "packs/referencing_package/some_file.rb",
+            constant:
           )
         end
-        let(:referencing_package) { ParsePackwerk.find('packs/referencing_package') }
+        let(:referencing_package) { ParsePackwerk.find("packs/referencing_package") }
         let(:offenses) { [] }
         let(:plugin) { danger_packwerk }
-        let(:slack_package) { ParsePackwerk.find('packs/gusto_slack') }
+        let(:slack_package) { ParsePackwerk.find("packs/gusto_slack") }
 
-        context 'when there is a new privacy violation when running packwerk check' do
+        context "when there is a new privacy violation when running packwerk check" do
           let(:offenses) { [generic_privacy_violation] }
-          let(:modified_files) { [write_file('packs/referencing_package/some_file.rb').to_s] }
+          let(:modified_files) { [write_file("packs/referencing_package/some_file.rb").to_s] }
 
-          it 'leaves an inline comment helping the user figure out what to do next' do
+          it "leaves an inline comment helping the user figure out what to do next" do
             subject
             expect(dangerfile.status_report[:warnings]).to be_empty
             expect(dangerfile.status_report[:errors]).to be_empty
@@ -960,16 +961,16 @@ module DangerPackwerk
 
             expect(actual_markdown.message).to eq expected
             expect(actual_markdown.line).to eq 12
-            expect(actual_markdown.file).to eq 'packs/referencing_package/some_file.rb'
+            expect(actual_markdown.file).to eq "packs/referencing_package/some_file.rb"
             expect(actual_markdown.type).to eq :markdown
           end
 
-          context 'there is no owning team' do
+          context "there is no owning team" do
             before do
               allow(CodeOwnership).to receive(:for_package).and_return(nil)
             end
 
-            it 'leaves an inline comment helping the user figure out what to do next' do
+            it "leaves an inline comment helping the user figure out what to do next" do
               subject
               expect(dangerfile.status_report[:warnings]).to be_empty
               expect(dangerfile.status_report[:errors]).to be_empty
@@ -1001,17 +1002,17 @@ module DangerPackwerk
 
               expect(actual_markdown.message).to eq expected
               expect(actual_markdown.line).to eq 12
-              expect(actual_markdown.file).to eq 'packs/referencing_package/some_file.rb'
+              expect(actual_markdown.file).to eq "packs/referencing_package/some_file.rb"
               expect(actual_markdown.type).to eq :markdown
             end
           end
         end
 
-        context 'when there is a new dependency violation when running packwerk check' do
+        context "when there is a new dependency violation when running packwerk check" do
           let(:offenses) { [generic_dependency_violation] }
-          let(:modified_files) { [write_file('packs/referencing_package/some_file.rb').to_s] }
+          let(:modified_files) { [write_file("packs/referencing_package/some_file.rb").to_s] }
 
-          it 'leaves an inline comment helping the user figure out what to do next' do
+          it "leaves an inline comment helping the user figure out what to do next" do
             subject
             expect(dangerfile.status_report[:warnings]).to be_empty
             expect(dangerfile.status_report[:errors]).to be_empty
@@ -1044,16 +1045,16 @@ module DangerPackwerk
 
             expect(actual_markdown.message).to eq expected
             expect(actual_markdown.line).to eq 12
-            expect(actual_markdown.file).to eq 'packs/referencing_package/some_file.rb'
+            expect(actual_markdown.file).to eq "packs/referencing_package/some_file.rb"
             expect(actual_markdown.type).to eq :markdown
           end
         end
 
-        context 'when there is a new dependency and privacy violation when running packwerk check' do
+        context "when there is a new dependency and privacy violation when running packwerk check" do
           let(:offenses) { [generic_dependency_violation, generic_privacy_violation] }
-          let(:modified_files) { [write_file('packs/referencing_package/some_file.rb').to_s] }
+          let(:modified_files) { [write_file("packs/referencing_package/some_file.rb").to_s] }
 
-          it 'leaves an inline comment helping the user figure out what to do next' do
+          it "leaves an inline comment helping the user figure out what to do next" do
             subject
             expect(dangerfile.status_report[:warnings]).to be_empty
             expect(dangerfile.status_report[:errors]).to be_empty
@@ -1088,13 +1089,13 @@ module DangerPackwerk
 
             expect(actual_markdown.message).to eq expected
             expect(actual_markdown.line).to eq 12
-            expect(actual_markdown.file).to eq 'packs/referencing_package/some_file.rb'
+            expect(actual_markdown.file).to eq "packs/referencing_package/some_file.rb"
             expect(actual_markdown.type).to eq :markdown
           end
         end
 
-        context 'when there are violations on the same constant' do
-          context 'within the same pack' do
+        context "when there are violations on the same constant" do
+          context "within the same pack" do
             let(:offenses) do
               [
                 sorbet_double(
@@ -1102,11 +1103,11 @@ module DangerPackwerk
                   reference: sorbet_double(
                     Packwerk::Reference,
                     package: referencing_package,
-                    relative_path: 'packs/referencing_package/some_file.rb',
-                    constant: constant
+                    relative_path: "packs/referencing_package/some_file.rb",
+                    constant:
                   ),
                   violation_type: ::DangerPackwerk::PRIVACY_VIOLATION_TYPE,
-                  message: 'Vanilla message about privacy violations',
+                  message: "Vanilla message about privacy violations",
                   location: Packwerk::Node::Location.new(12, 5)
                 ),
                 sorbet_double(
@@ -1114,19 +1115,19 @@ module DangerPackwerk
                   reference: sorbet_double(
                     Packwerk::Reference,
                     package: referencing_package,
-                    relative_path: 'packs/referencing_package/some_other_file.rb',
-                    constant: constant
+                    relative_path: "packs/referencing_package/some_other_file.rb",
+                    constant:
                   ),
                   violation_type: ::DangerPackwerk::PRIVACY_VIOLATION_TYPE,
-                  message: 'Vanilla message about privacy violations',
+                  message: "Vanilla message about privacy violations",
                   location: Packwerk::Node::Location.new(12, 5)
-                )
+                ),
               ]
             end
 
-            let(:modified_files) { [write_file('packs/referencing_package/some_file.rb').to_s] }
+            let(:modified_files) { [write_file("packs/referencing_package/some_file.rb").to_s] }
 
-            it 'leaves one comment' do
+            it "leaves one comment" do
               subject
               expect(dangerfile.status_report[:warnings]).to be_empty
               expect(dangerfile.status_report[:errors]).to be_empty
@@ -1158,13 +1159,13 @@ module DangerPackwerk
 
               expect(actual_markdown.message).to eq expected
               expect(actual_markdown.line).to eq 12
-              expect(actual_markdown.file).to eq 'packs/referencing_package/some_file.rb'
+              expect(actual_markdown.file).to eq "packs/referencing_package/some_file.rb"
               expect(actual_markdown.type).to eq :markdown
             end
           end
         end
 
-        context 'when there are 100 new violations when running packwerk check' do
+        context "when there are 100 new violations when running packwerk check" do
           let(:offenses) do
             100.times.to_a.map do |i|
               sorbet_double(
@@ -1173,12 +1174,12 @@ module DangerPackwerk
                 reference: sorbet_double(
                   Packwerk::Reference,
                   package: referencing_package,
-                  relative_path: 'packs/referencing_package/some_file.rb',
+                  relative_path: "packs/referencing_package/some_file.rb",
                   constant: sorbet_double(
                     Packwerk::ConstantContext,
                     package: slack_package,
                     name: "::PrivateConstant#{i}",
-                    location: 'packs/gusto_slack/app/services/private_constant.rb'
+                    location: "packs/gusto_slack/app/services/private_constant.rb"
                   )
                 ),
                 location: Packwerk::Node::Location.new(i, 5)
@@ -1186,9 +1187,9 @@ module DangerPackwerk
             end
           end
 
-          let(:modified_files) { [write_file('packs/referencing_package/some_file.rb').to_s] }
+          let(:modified_files) { [write_file("packs/referencing_package/some_file.rb").to_s] }
 
-          it 'stops commenting after 15 comments' do
+          it "stops commenting after 15 comments" do
             subject
             expect(dangerfile.status_report[:warnings]).to be_empty
             expect(dangerfile.status_report[:errors]).to be_empty

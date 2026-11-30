@@ -1,3 +1,4 @@
+# typed: false
 # frozen_string_literal: true
 
 RSpec::Matchers.define(:contain_inline_markdown) do |expected_visualized_message, overridden_filename|
@@ -6,15 +7,15 @@ RSpec::Matchers.define(:contain_inline_markdown) do |expected_visualized_message
     actual_markdowns = dangerfile.status_report[:markdowns]
     @markdown = actual_markdowns.first
 
-    @danger_start_sigil = '==================== DANGER_START'
-    @danger_end_sigil = '==================== DANGER_END'
+    @danger_start_sigil = "==================== DANGER_START"
+    @danger_end_sigil = "==================== DANGER_END"
     @match = expected_visualized_message.match(/.*?(#{@danger_start_sigil}\n(.*?)#{@danger_end_sigil}\n).*?/m)
     if @match.nil?
       false
     else
       @expected_message = @match[2]
       @expected_message_including_sigils = @match[1]
-      @expected_file_contents = expected_visualized_message.gsub(@expected_message_including_sigils, '').chomp
+      @expected_file_contents = expected_visualized_message.gsub(@expected_message_including_sigils, "").chomp
       @actual_file_contents = File.read(file_with_markdown)
       @expected_line = expected_visualized_message.split("\n").find_index { |line| line == @danger_start_sigil }
       @expected_filename = overridden_filename || file_with_markdown
@@ -23,7 +24,7 @@ RSpec::Matchers.define(:contain_inline_markdown) do |expected_visualized_message
         @matching_message = @markdown.message == @expected_message,
         @matching_line = @markdown.line == @expected_line,
         @matching_file = @markdown.file == @expected_filename,
-        @matching_file_contents = @expected_file_contents == @actual_file_contents
+        @matching_file_contents = @expected_file_contents == @actual_file_contents,
       ].all?
     end
   end

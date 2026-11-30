@@ -1,8 +1,8 @@
 # typed: strict
 # frozen_string_literal: true
 
-require 'code_ownership'
-require 'packs'
+require "code_ownership"
+require "packs"
 
 module DangerPackwerk
   module Private
@@ -24,9 +24,9 @@ module DangerPackwerk
         else
           OwnershipInformation.new(
             owning_team: team,
-            github_team: team.raw_hash.fetch('github', {}).fetch('team', nil),
-            slack_channel: team.raw_hash.fetch('slack', {}).fetch('room_for_humans', nil),
-            org_name: org_name
+            github_team: team.raw_hash.fetch("github", {}).fetch("team", nil),
+            slack_channel: team.raw_hash.fetch("slack", {}).fetch("room_for_humans", nil),
+            org_name:
           )
         end
       end
@@ -40,7 +40,7 @@ module DangerPackwerk
           team_slack_link = markdown_link_to_slack_room
           "- Owned by #{markdown_link_to_github_members_no_tag} (Slack: #{team_slack_link})"
         else
-          '- This pack is unowned.'
+          "- This pack is unowned."
         end
       end
 

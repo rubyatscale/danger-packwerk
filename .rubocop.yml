@@ -1,12 +1,21 @@
 inherit_from: .rubocop_todo.yml
 
+inherit_mode:
+  merge:
+    - Exclude
+    - Include
+
+inherit_gem:
+  rubocop-gusto:
+    - config/default.yml
+
 plugins:
-  - rubocop-sorbet
-  - rubocop-performance
+  - rubocop-gusto
 
 AllCops:
   TargetRubyVersion: 3.3
   NewCops: enable
+  SuggestExtensions: false
   Exclude:
     - bin/**/*
     - vendor/**/*
@@ -42,6 +51,8 @@ Metrics/BlockLength:
 Style/Documentation:
   Enabled: false
 
+# Disabled because Danger plugins use `fail` as a DSL method to report errors to PRs.
+# Using `raise` instead would throw Ruby exceptions and break the plugin behavior.
 Style/SignalException:
   Enabled: false
 
@@ -77,3 +88,7 @@ Metrics/PerceivedComplexity:
 
 Metrics/ParameterLists:
   Enabled: false
+
+Style/StringLiterals:
+  Enabled: true
+  EnforcedStyle: double_quotes

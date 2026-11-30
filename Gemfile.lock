@@ -292,10 +292,26 @@ GEM
     rubocop-ast (1.50.0)
       parser (>= 3.3.7.2)
       prism (~> 1.7)
+    rubocop-gusto (11.12.0)
+      code_teams
+      lint_roller
+      rubocop (>= 1.76)
+      rubocop-performance
+      rubocop-rake
+      rubocop-rspec
+      rubocop-sorbet (>= 0.13.0)
+      smart_todo
+      thor
     rubocop-performance (1.27.0)
       lint_roller (~> 1.1)
       rubocop (>= 1.89.0, < 2.0)
       rubocop-ast (>= 1.47.1, < 2.0)
+    rubocop-rake (0.7.1)
+      lint_roller (~> 1.1)
+      rubocop (>= 1.72.1)
+    rubocop-rspec (3.11.0)
+      lint_roller (~> 1.1)
+      rubocop (~> 1.92)
     rubocop-sorbet (0.17.2)
       rbi (~> 0.4, >= 0.4.3)
       rbs (>= 4.1.1)
@@ -310,6 +326,8 @@ GEM
       faraday (>= 0.17.3, < 3)
     securerandom (0.4.1)
     smart_properties (1.17.0)
+    smart_todo (1.11.0)
+      prism (~> 1.0)
     sorbet (0.6.13594)
       sorbet-static (= 0.6.13594)
     sorbet-runtime (0.6.13594)
@@ -386,6 +404,7 @@ DEPENDENCIES
   rake
   rspec (~> 3.13)
   rubocop
+  rubocop-gusto
   rubocop-performance
   rubocop-sorbet
   sorbet
