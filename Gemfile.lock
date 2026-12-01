@@ -1,15 +1,15 @@
 GIT
   remote: https://github.com/Shopify/packwerk.git
-  revision: 31e534283f93a225b520cddab3c2d735557c76de
+  revision: 8f943343eb0385a28cd2b3b4b14bc030154df1cc
   branch: main
   specs:
-    packwerk (3.3.1)
+    packwerk (3.4.0)
       activesupport (>= 6.0)
       ast
       benchmark
-      better_html
       bundler
       constant_resolver (>= 0.3)
+      herb (>= 0.11)
       parallel
       parser
       prism (>= 1.4.0)
@@ -64,13 +64,6 @@ GEM
     ast (2.4.3)
     base64 (0.3.0)
     benchmark (0.5.0)
-    better_html (2.2.0)
-      actionview (>= 7.0)
-      activesupport (>= 7.0)
-      ast (~> 2.0)
-      erubi (~> 1.4)
-      parser (>= 2.4)
-      smart_properties
     bigdecimal (4.1.3)
     builder (3.3.0)
     claide (1.1.0)
@@ -78,6 +71,10 @@ GEM
       cork
       nap
       open4 (~> 1.3)
+    code_ownership (2.2.1)
+      code_teams (~> 1.0)
+      packs-specification
+      sorbet-runtime (>= 0.6.12763)
     code_ownership (2.2.1-aarch64-linux)
       code_teams (~> 1.0)
       packs-specification
@@ -107,11 +104,11 @@ GEM
     coderay (1.1.3)
     colored2 (3.1.2)
     concurrent-ruby (1.3.8)
-    connection_pool (3.0.2)
+    connection_pool (3.0.3)
     constant_resolver (0.3.0)
     cork (0.3.0)
       colored2 (~> 3.1)
-    crass (1.0.8)
+    crass (1.0.9)
     danger (9.6.0)
       base64 (~> 0.2)
       claide (~> 1.0)
@@ -132,7 +129,7 @@ GEM
     drb (2.2.3)
     erb (6.0.7)
     erubi (1.13.1)
-    faraday (2.15.0)
+    faraday (2.15.1)
       faraday-net_http (>= 2.0, < 3.6)
       json
       logger
@@ -143,6 +140,13 @@ GEM
     git (1.19.1)
       addressable (~> 2.8)
       rchardet (~> 1.8)
+    herb (0.11.2)
+    herb (0.11.2-aarch64-linux-gnu)
+    herb (0.11.2-aarch64-linux-musl)
+    herb (0.11.2-arm64-darwin)
+    herb (0.11.2-x86_64-darwin)
+    herb (0.11.2-x86_64-linux-gnu)
+    herb (0.11.2-x86_64-linux-musl)
     i18n (1.15.2)
       concurrent-ruby (~> 1.0)
     io-console (0.9.5)
@@ -151,7 +155,7 @@ GEM
       prism (>= 1.3.0)
       rdoc (>= 4.0.0)
       reline (>= 0.4.2)
-    json (3.1.0)
+    json (3.2.0)
     kramdown (2.5.1)
       rexml (>= 3.3.9)
     kramdown-parser-gfm (1.1.0)
@@ -163,6 +167,7 @@ GEM
       crass (~> 1.0.2)
       nokogiri (>= 1.19.5)
     method_source (1.1.0)
+    mini_portile2 (2.8.9)
     minitest (6.1.0)
       drb (~> 2.0)
       prism (>= 1.5, < 3)
@@ -173,6 +178,9 @@ GEM
     net-protocol (0.4.0)
       timeout
     netrc (0.11.0)
+    nokogiri (1.19.7)
+      mini_portile2 (~> 2.8.2)
+      racc (~> 1.4)
     nokogiri (1.19.7-aarch64-linux-gnu)
       racc (~> 1.4)
     nokogiri (1.19.7-aarch64-linux-musl)
@@ -205,7 +213,7 @@ GEM
     parse_packwerk (0.28.0)
       bigdecimal
       sorbet-runtime
-    parser (3.3.13.0)
+    parser (3.3.14.0)
       ast (~> 2.4.1)
       racc
     pastel (0.8.0)
@@ -221,7 +229,7 @@ GEM
     pstore (0.2.0)
     public_suffix (7.0.5)
     racc (1.8.1)
-    rack (3.2.8)
+    rack (3.2.9)
     rack-session (2.1.2)
       base64 (>= 0.1.0)
       rack (>= 3.0.0)
@@ -260,7 +268,7 @@ GEM
       prism (>= 1.6.0)
       rbs (>= 4.0.0)
       tsort
-    regexp_parser (2.13.1)
+    regexp_parser (2.13.4)
     reline (0.7.0)
       io-console (~> 0.5)
     require-hooks (0.5.1)
@@ -278,7 +286,7 @@ GEM
       diff-lcs (>= 1.2.0, < 2.0)
       rspec-support (~> 3.13.0)
     rspec-support (3.13.7)
-    rubocop (1.92.1)
+    rubocop (1.92.3)
       json (>= 2.3)
       language_server-protocol (~> 3.17.0.2)
       lint_roller (~> 1.1.0)
@@ -289,9 +297,11 @@ GEM
       rubocop-ast (>= 1.49.0, < 2.0)
       ruby-progressbar (~> 1.7)
       unicode-display_width (>= 2.4.0, < 4.0)
-    rubocop-ast (1.50.0)
+    rubocop-ast (1.54.0)
+      ast (~> 2.4)
       parser (>= 3.3.7.2)
-      prism (~> 1.7)
+      prism (>= 1.7)
+      racc
     rubocop-gusto (11.12.0)
       code_teams
       lint_roller
@@ -317,6 +327,7 @@ GEM
       rbs (>= 4.1.1)
       spoom (~> 1.8)
     ruby-progressbar (1.13.0)
+    rubydex (0.4.1)
     rubydex (0.4.1-aarch64-linux)
     rubydex (0.4.1-arm64-darwin)
     rubydex (0.4.1-x86_64-darwin)
@@ -325,18 +336,17 @@ GEM
       addressable (>= 2.3.5)
       faraday (>= 0.17.3, < 3)
     securerandom (0.4.1)
-    smart_properties (1.17.0)
     smart_todo (1.11.0)
       prism (~> 1.0)
-    sorbet (0.6.13594)
-      sorbet-static (= 0.6.13594)
-    sorbet-runtime (0.6.13594)
-    sorbet-static (0.6.13594-aarch64-linux)
-    sorbet-static (0.6.13594-universal-darwin)
-    sorbet-static (0.6.13594-x86_64-linux)
-    sorbet-static-and-runtime (0.6.13594)
-      sorbet (= 0.6.13594)
-      sorbet-runtime (= 0.6.13594)
+    sorbet (0.6.13724)
+      sorbet-static (= 0.6.13724)
+    sorbet-runtime (0.6.13724)
+    sorbet-static (0.6.13724-aarch64-linux)
+    sorbet-static (0.6.13724-universal-darwin)
+    sorbet-static (0.6.13724-x86_64-linux)
+    sorbet-static-and-runtime (0.6.13724)
+      sorbet (= 0.6.13724)
+      sorbet-runtime (= 0.6.13724)
     spoom (1.8.13)
       erubi (>= 1.10.0)
       prism (>= 0.28.0)
